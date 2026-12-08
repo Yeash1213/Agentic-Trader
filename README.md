@@ -6,6 +6,20 @@ account and trade eight US stocks using live prices, fundamentals and news from 
 No real money is involved: the broker, its fills, margin and history are simulated locally and
 stored in `trader.db`. This is a research and learning project, not investment advice.
 
+## Quick start
+
+```bash
+git clone git@github.com:Yeash1213/Agentic-Trader.git
+cd Agentic-Trader
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then put your OpenAI API key in .env
+python trading_floor.py         # run one trading session
+python dashboard/app.py         # dashboard at http://localhost:7860
+```
+
+See [Setup](#setup) and [Running](#running) for details.
+
 ## How it works
 
 Each trading session runs in two phases:
