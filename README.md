@@ -221,3 +221,67 @@ Everything is stored in `trader.db` (SQLite) in the project folder:
   (`gpt-4o-mini-2024-07-18`) on 2027-01-14; see its
   [deprecations page](https://developers.openai.com/api/docs/deprecations). After that, set
   `OPENAI_MODEL` to a current model.
+
+## Changelog
+
+### December 2026
+- **News headlines work again.** Yahoo's per-stock news endpoint started returning 404, and newer
+  yfinance versions nest the headline inside each item, so every stock was scored NEUTRAL with no
+  real headlines. `get_news` now uses Yahoo search first and reads both item formats.
+- **Risk limits are enforced in code.** The 20% per-stock and 20% cash rules were only in the head
+  trader's prompt, and earlier runs ended with about 85% of the portfolio in one stock. Buys and
+  shorts that break them are now rejected. Zero or negative share counts are rejected too.
+- **Tool calls get 60 seconds** instead of the Agents SDK's default 5. Full 8-stock scans take
+  about 5 seconds on a cold start and were timing out.
+- **`mcp` is pinned below 2.** `mcp` 2.x removed `FastMCP`, so every tool server crashed on
+  startup.
+- **`--interval` works.** It used to be ignored in loop mode.
+
+### April 2026
+- First version: four agents, five MCP tool servers, simulated broker, dashboard.
+
+## Using this for research
+
+- **Results from different versions aren't comparable.** Sessions before December 2026 ran without
+  enforced risk limits and with empty sentiment. Note in your write-up which version produced
+  which results.
+- **Record what produced each run:** the commit, `OPENAI_MODEL`, and exact package versions
+  (`pip freeze > requirements-lock.txt`). LLM output also varies between runs of the same version.
+- **Market data comes from Yahoo Finance** through yfinance and is subject to Yahoo's terms. Share
+  your analysis and results, not raw data dumps. `trader.db` is kept out of the repository for
+  this reason.
+- **This is live paper trading, not a backtest.** Each session uses today's prices, fundamentals
+  and news, so a session can't be re-run for a past date.
+
+## Working together
+
+- Each person uses their own OpenAI key in their own `.env`. Never commit `.env`.
+- Each person's `trader.db` is their own account history. It isn't shared through git.
+- Pull before you start (`git pull`), and make larger changes on a branch:
+
+  ```bash
+  git switch -c my-change
+  # edit, test, commit
+  git push -u origin my-change
+  ```
+
+  Then open a pull request on GitHub so the other person can review it.
+- Prompt and rule changes affect results. Mention them in the commit message.
+
+## Roadmap
+
+Ideas under consideration, not yet built:
+
+- **Quarterly earnings trend:** score the last four quarters of revenue and EPS growth and
+  beat/miss history, instead of a single snapshot.
+- **"Down but strong" signal:** flag stocks that have fallen sharply while their fundamentals stay
+  strong or improve.
+- **Event detection:** spot executive departures, guidance changes and acquisitions from SEC
+  form 8-K filings (for example Item 5.02 for officer departures), with their public dates.
+- **Fix the short-margin valuation** described under Known limitations.
+- **Save blocked trade attempts** so they show up on the dashboard.
+
+## License
+
+No license has been chosen yet, so all rights are reserved by the authors. You may view the code
+on GitHub, but please contact the authors before reusing it.
